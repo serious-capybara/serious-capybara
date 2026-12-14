@@ -12,7 +12,7 @@ const MOCK = process.argv.includes("--mock");
 // ─── Things you can edit ────────────────────────────────────────────────────
 const CONFIG = {
   displayName: "dr.capybara",
-  tagline: "Frontend and full-stack engineer",
+  tagline: "Frontend, full-stack, and AI engineer",
   blurb: "Building thoughtful software that makes everyday life simpler.",
   chips: ["JavaScript", "HTML", "Kotlin"],
 };
@@ -111,9 +111,13 @@ text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 @keyframes hlpct{0%,19%,100%{fill:${C.hlPct}}5%,14%{fill:${C.hlPctOn}}}
 .cshine{animation:cardsweep 12s ease-in-out infinite}
 @keyframes cardsweep{0%,4%{transform:translateX(0)}18%,100%{transform:translateX(780px)}}
+.spin{animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.arc{animation:arcglow 12s ease-in-out infinite}
+@keyframes arcglow{0%,19%,100%{opacity:.88}5%,14%{opacity:1}}
 .shine{animation:sweep 6s ease-in-out 2s infinite}
 @keyframes sweep{0%{transform:translateX(0)}60%,100%{transform:translateX(1400px)}}
-@media (prefers-reduced-motion:reduce){.bd,.beacon,.tw,.wv,.dr,.pulse,.card,.hl,.grow,.ld,.ln,.lp,.shine,.cshine{animation:none}}
+@media (prefers-reduced-motion:reduce){.bd,.beacon,.tw,.wv,.dr,.pulse,.card,.hl,.grow,.ld,.ln,.lp,.shine,.cshine,.spin,.arc{animation:none}}
 `;
 
 const shell = (w, h, title, defs, body) =>
@@ -488,7 +492,7 @@ function renderProjectCard(r, k) {
 }
 
 function renderStack(user) {
-  const W = 1200, H = 216;
+  const W = 1200, H = 400;
   const totals = new Map();
   for (const repo of user.repositories.nodes)
     for (const e of repo.languages.edges) {
@@ -500,46 +504,64 @@ function renderStack(user) {
   const sum = all.reduce((s, l) => s + l.size, 0) || 1;
   const top = all.slice(0, 6);
   const fallback = ["#86efac", "#5eead4", "#f2c879", "#7dd3fc", "#c4b5fd", "#fda4af"];
+  top.forEach((l, i) => { l.color = l.color || fallback[i % fallback.length]; });
 
-  const left = 40, barW = 1120, barY = 96;
+  const cx = 320, cy = 232, r = 112;
+  const circ = 2 * Math.PI * r;
+  const outerR = 138, outerCirc = 2 * Math.PI * outerR;
+  const gap = 34, minLen = 6;
+  const n = top.length || 1;
+  const avail = Math.max(circ - n * gap, n * minLen);
+  const rawLens = top.map((l) => Math.max(minLen, (l.size / sum) * avail));
+  const rawSum = rawLens.reduce((a, b) => a + b, 0) || 1;
+  const lens = rawLens.map((len) => (len / rawSum) * avail);
+
   const turn = (i) => `animation-delay:${1800 + i * 2000}ms`;
-  let x = left;
-  let segs = "";
+  let deg = -90;
+  let glows = "";
+  let arcs = "";
   top.forEach((l, i) => {
-    l.color = l.color || fallback[i % fallback.length];
-    const w = (l.size / sum) * barW;
-    segs +=
-      `<g class="grow" style="animation-delay:${i * 130}ms">` +
-      `<rect x="${x.toFixed(2)}" y="${barY}" width="${Math.max(w - 3, 2).toFixed(2)}" height="16" rx="8" fill="${l.color}"/></g>`;
-    x += w;
+    const len = lens[i];
+    const rot = `rotate(${deg.toFixed(2)} ${cx} ${cy})`;
+    glows +=
+      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${l.color}" stroke-width="34" stroke-linecap="round" ` +
+      `stroke-opacity="${(0.14 * C.glowK).toFixed(2)}" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" transform="${rot}"/>`;
+    arcs +=
+      `<circle class="arc" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${l.color}" stroke-width="22" stroke-linecap="round" ` +
+      `stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" transform="${rot}" style="${turn(i)}"/>`;
+    deg += ((len + gap) / circ) * 360;
   });
+
+  const loaderRing =
+    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.dim}" stroke-width="22"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="${outerR}" fill="none" stroke="${C.dim}" stroke-width="1.5" stroke-dasharray="4 8"/>` +
+    `<g class="spin" style="transform-origin:${cx}px ${cy}px">` +
+    `<circle cx="${cx}" cy="${cy}" r="${outerR}" fill="none" stroke="${C.mint}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="72 ${outerCirc.toFixed(2)}" stroke-opacity="0.75"/>` +
+    `</g>` +
+    glows +
+    arcs +
+    `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="40" class="serif" fill="${C.text}">${top.length}</text>` +
+    `<text x="${cx}" y="${cy + 28}" text-anchor="middle" font-size="13" fill="${C.muted}">languages</text>`;
 
   const legend = top
     .map((l, i) => {
-      const col = i % 3, row = Math.floor(i / 3);
-      const lx = left + col * 380;
-      const ly = 154 + row * 32;
+      const ly = 142 + i * 38;
       const pct = (l.size / sum) * 100;
       return (
-        `<circle class="ld" cx="${lx + 6}" cy="${ly - 5}" r="6" fill="${l.color}" style="${turn(i)}"/>` +
-        `<text class="ln" x="${lx + 22}" y="${ly}" font-size="16" fill="${C.text}" style="${turn(i)}">${esc(l.name)}</text>` +
-        `<text class="lp" x="${lx + 250}" y="${ly}" text-anchor="end" font-size="16" fill="${C.muted}" style="${turn(i)}">${pct < 1 ? "<1" : Math.round(pct)}%</text>`
+        `<circle class="ld" cx="586" cy="${ly - 5}" r="6" fill="${l.color}" style="${turn(i)}"/>` +
+        `<text class="ln" x="606" y="${ly}" font-size="17" fill="${C.text}" style="${turn(i)}">${esc(l.name)}</text>` +
+        `<text class="lp" x="1120" y="${ly}" text-anchor="end" font-size="17" fill="${C.muted}" style="${turn(i)}">${pct < 1 ? "&lt;1" : Math.round(pct)}%</text>`
       );
     })
     .join("");
-
-  const defs =
-    `<clipPath id="barclip"><rect x="${left}" y="${barY}" width="${barW}" height="16" rx="8"/></clipPath>` +
-    `<linearGradient id="shine"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
 
   const body =
     panel(W, H) +
     `<text x="40" y="52" font-size="24" class="serif" fill="${C.text}">Languages I write most</text>` +
     `<text x="40" y="76" font-size="14" fill="${C.muted}">Share of code across my public repositories.</text>` +
-    segs +
-    `<g clip-path="url(#barclip)"><rect class="shine" x="-160" y="${barY}" width="160" height="16" fill="url(#shine)"/></g>` +
+    loaderRing +
     legend;
-  return shell(W, H, "Most used languages", defs, body);
+  return shell(W, H, "Most used languages", "", body);
 }
 
 // <picture> makes GitHub show the dark image in dark mode and the light image in light mode.
