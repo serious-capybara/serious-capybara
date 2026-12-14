@@ -584,7 +584,7 @@ async function updateReadme(repos) {
     return;
   }
   const block = repos.length
-    ? `<p align="center">\n${repos
+    ? `<p align="left">\n${repos
         .map((r, k) => `  <a href="${esc(r.url)}">${pic(`project-${k + 1}`, r.name, "49%")}</a>`)
         .join("\n")}\n</p>`
     : "_Pin up to six repositories on your GitHub profile and they will appear here._";

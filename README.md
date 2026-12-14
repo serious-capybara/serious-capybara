@@ -33,7 +33,7 @@ I am a frontend, full-stack, and AI engineer who enjoys building and exploring s
 ## Featured Projects
 
 <!--PROJECTS:START-->
-<p align="center">
+<p align="left">
   <a href="https://github.com/serious-capybara/glivewall"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-1-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/project-1-light.svg"><img src="assets/project-1-light.svg" alt="glivewall" width="49%" /></picture></a>
   <a href="https://github.com/serious-capybara/gwidgets"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-2-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/project-2-light.svg"><img src="assets/project-2-light.svg" alt="gwidgets" width="49%" /></picture></a>
   <a href="https://github.com/serious-capybara/PHINMA-Education-Media-Directory"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-3-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/project-3-light.svg"><img src="assets/project-3-light.svg" alt="PHINMA-Education-Media-Directory" width="49%" /></picture></a>
